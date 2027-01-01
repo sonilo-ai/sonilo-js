@@ -88,8 +88,7 @@ export interface TextToMusicParams {
    * stream itself carries. Defaults to m4a server-side. */
   outputFormat?: "m4a" | "wav" | "mp3";
   /** How many distinct music variants to generate in one request (1-10,
-   * default 1). Cost scales linearly, and values above 1 are never covered
-   * by the free trial. Values above 1 require `mode: "async"` — only
+   * default 1). Cost scales linearly. Values above 1 require `mode: "async"` — only
    * meaningful via `submit()`; `stream()`/`generate()` never send it, since
    * they always request a plain stream. */
   variantsNum?: number;
@@ -152,8 +151,7 @@ export interface VideoToMusicParams {
    * best-effort; only valid on `submit()`. */
   ducking?: boolean;
   /** How many distinct music variants to generate in one request (1-10,
-   * default 1). Cost scales linearly, and values above 1 are never covered
-   * by the free trial. Values above 1 require `mode: "async"` (auto-selected
+   * default 1). Cost scales linearly. Values above 1 require `mode: "async"` (auto-selected
    * by `submit()`) — only meaningful via `submit()`; `stream()`/`generate()`
    * never send it, since they always request a plain stream. */
   variantsNum?: number;
@@ -178,7 +176,7 @@ export interface VideoToMusicParams {
   stems?: boolean;
 }
 
-/** One service's free-trial allowance. `remaining` is already floored at 0,
+/** Free calls for one service. `remaining` is already floored at 0,
  * so it is safe to compare directly. */
 export interface TrialQuota {
   granted: number;
@@ -192,10 +190,10 @@ export interface AccountServices {
   concurrency_limit: number;
   discount_factor: number | string;
   max_upload_size_mb: number | null;
-  /** Free-trial allowance keyed by service (`granted` / `used` /
-   * `remaining`). Present only for self-serve accounts — always treat it as
-   * possibly absent, and treat a service missing from the map as "no trial
-   * allowance", not as an error. */
+  /** Free calls keyed by service (`granted` / `used` / `remaining`). Not
+   * offered at the moment, so `remaining` is normally 0; the call is then paid
+   * from the balance. Present only for self-serve accounts — always treat it
+   * as possibly absent. */
   trial?: Record<string, TrialQuota>;
 }
 
@@ -446,8 +444,7 @@ export interface VideoToVideoMusicParams {
   /** @deprecated Legacy alias for `preserveSpeech`. */
   isolateVocals?: boolean;
   /** How many distinct music variants to generate in one request (1-10,
-   * default 1). Cost scales linearly, and values above 1 are never covered
-   * by the free trial. This endpoint is always async, so no extra `mode`
+   * default 1). Cost scales linearly. This endpoint is always async, so no extra `mode`
    * gating applies. The result's `videos[]` gets one entry per variant. */
   variantsNum?: number;
   /** How strongly the generated music follows the prompt (0-1, API default
@@ -509,8 +506,7 @@ export interface VideoToVideoSoundParams {
    * isolated vocals rather than the whole track. */
   ducking?: boolean;
   /** How many distinct variants to generate in one request (1-10, default
-   * 1). Cost scales linearly, and values above 1 are never covered by the
-   * free trial. Both `videoToSound` and `videoToVideoSound` are always
+   * 1). Cost scales linearly. Both `videoToSound` and `videoToVideoSound` are always
    * async, so no extra `mode` gating applies. The result's `outputs[]` gets
    * one entry per variant. */
   variantsNum?: number;
@@ -753,10 +749,9 @@ export interface DubbingParams {
 }
 
 /**
- * Dubbing's free trial is a 15-second preview: a self-serve account's first
- * single-language call without scripts translates only the first 15 seconds
- * of the video, at no charge. Present on that task in every state; absent on
- * every paid run.
+ * Set on a task that ran as a free 15-second video translation preview. Free
+ * previews are not offered at the moment, so new tasks do not carry it.
+ * Present on a preview task in every state; absent on every paid run.
  */
 export interface TrialPreview {
   /** Length of the preview, in seconds (15). */
