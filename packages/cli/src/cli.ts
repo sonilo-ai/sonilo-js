@@ -90,8 +90,7 @@ text-to-music options:
                         (see "Segments" below)
   --variants <n>        How many distinct variants to generate (1-10,
                         default 1). Forces --async above 1. Cost scales
-                        linearly; above 1 is never covered by the free
-                        trial. Above 1, one file is written per variant:
+                        linearly. Above 1, one file is written per variant:
                         --output track.wav --variants 3 writes track.0.wav,
                         track.1.wav, track.2.wav.
   --stems               Also split the generated track into four stems —
@@ -117,8 +116,7 @@ video-to-music options:
                                 (see "Segments" below)
   --variants <n>                How many distinct variants to generate (1-10,
                                 default 1). Forces --async above 1. Cost
-                                scales linearly; above 1 is never covered by
-                                the free trial. Above 1, one file is written
+                                scales linearly. Above 1, one file is written
                                 per variant, indexed before the extension
                                 (see --variants under text-to-music above).
   --prompt-influence <0-1>      How strongly the music follows the prompt
@@ -181,8 +179,7 @@ video-to-sound / video-to-video-sound options (both async-only):
                           extension: --output mix.wav --stem music writes
                           mix.wav and mix.music.wav.
   --variants <n>          How many distinct variants to generate (1-10,
-                          default 1). Cost scales linearly; above 1 is never
-                          covered by the free trial. Above 1, one combined
+                          default 1). Cost scales linearly. Above 1, one combined
                           output (plus any --stem files) is written per
                           variant, indexed before the extension: --output
                           mix.wav --variants 2 writes mix.0.wav, mix.1.wav
@@ -207,8 +204,7 @@ video-to-video-music options (async-only, writes a video):
                           existing scripts keep working.
   --output <path>         Where to save the video (default: ./output.mp4)
   --variants <n>          How many distinct variants to generate (1-10,
-                          default 1). Cost scales linearly; above 1 is never
-                          covered by the free trial. Above 1, one video is
+                          default 1). Cost scales linearly. Above 1, one video is
                           written per variant, indexed before the extension:
                           --output out.mp4 --variants 2 writes out.0.mp4,
                           out.1.mp4.

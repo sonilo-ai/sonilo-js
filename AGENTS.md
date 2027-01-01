@@ -103,8 +103,8 @@ analysis 480 s; audio ducking 360 s per input; dubbing and proofread 300 s.
 | Class | Status / code | What to do |
 |---|---|---|
 | `AuthenticationError` | 401 | Key invalid, revoked or expired; replace it or `sonilo login` again |
-| `TrialExhaustedError` | 402 `trial_exhausted` | Free runs for that service are spent; add a payment method at https://platform.sonilo.com/dashboard/billing. Retrying cannot help |
-| `PaymentRequiredError` | 402 `insufficient_balance`, `payment_required` | Top up, then retry |
+| `TrialExhaustedError` | 402 `trial_exhausted` | Free calls for that service are used up; add a payment method at https://platform.sonilo.com/dashboard/billing. Retrying cannot help. Not returned while free calls are off |
+| `PaymentRequiredError` | 402 `insufficient_balance`, `free_credit_model`, `payment_required` | Top up, then retry. `free_credit_model`: the $1 for new accounts does not cover this endpoint |
 | `BadRequestError` | 400 / 413 / 422 | Async-only option without async, file too large, over a length cap, bad `segments` |
 | `RateLimitError` | 429 `rate_limit_exceeded` | RPM limit: wait a full minute. Concurrency limit: wait for a running task |
 | `TaskFailedError` | task `failed` | `.code`, `.refunded`; failed generations are refunded |

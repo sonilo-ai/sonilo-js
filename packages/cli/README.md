@@ -300,8 +300,8 @@ sonilo proofread --video clip.mp4 --languages ja,zh_cn --output scripts/clip.srt
   withholds a file.
 - Source videos may be at most 300 seconds long and 300 MB. Billing is per second of video
   multiplied by the number of target languages at $0.001/second, a transcript-only request counts as
-  one, and billing has a 10-second floor; there are 2 free runs — see [Free trial](#free-trial)
-  below.
+  one, and billing has a 10-second floor. The free credit for new accounts does not cover it — see
+  [Free credit](#free-credit) below.
 - `--timeout` defaults to 2700000 ms (45 minutes), the usual default: a proofread job typically finishes in well
   under a minute. If the wait does time out, the task keeps running server-side — resume it with
   `sonilo tasks wait <task-id>`.
@@ -352,8 +352,8 @@ you run it:
   task returns one video per language, so `--output clip.mp4` writes
   `clip.es.mp4`, `clip.fr.mp4`, and so on.
 - Billing is **per language** — a three-language call costs three times a
-  one-language call. The one free run is a **15-second preview**; its message is
-  printed with the other status lines (see [Free trial](#free-trial) below).
+  one-language call. The free credit for new accounts does not cover it (see
+  [Free credit](#free-credit) below).
 - `--timeout` defaults to 7200000 ms (2 hours), matching the backend's own
   ceiling for a dubbing job. If the wait still times out the task keeps
   running server-side — resume watching it with `sonilo tasks wait <task-id>`.
@@ -397,8 +397,7 @@ the response — matching how the underlying
 `--variants <n>` generates several distinct variants in one request (1-10,
 default 1) — each is its own creative direction. It's available on
 `text-to-music`, `video-to-music`, `video-to-video-music`, `video-to-sound`
-and `video-to-video-sound`. Cost scales linearly with the count, and **values
-above 1 are never covered by the free trial**.
+and `video-to-video-sound`. Cost scales linearly with the count.
 
 At the default of 1, every command writes exactly the single file it always
 has. Above 1, one file is written per variant — the `--output` path with the
@@ -449,25 +448,36 @@ reason as a stderr warning and still exits 0, and only exits non-zero when no
 stems came back at all. The stems normally follow the request's `--format`;
 each file's extension comes from what was actually delivered.
 
-## Free trial
+## Free credit
 
-`sonilo account` prints the account JSON on stdout and, when the account has
-a free-trial allowance, one summary line on stderr:
+Sign up at [platform.sonilo.com](https://platform.sonilo.com) with a verified
+email and $1 is added to your balance, no card needed. Once per person; limits
+apply.
+
+Until you add money, the credit works for music and sound effects, including
+combined sound and audio ducking. It does not cover video translation
+(`dubbing`), `proofread` or `video-analysis`: those calls return a `402` with the code
+`free_credit_model`, and nothing is charged.
+
+There are no free calls per endpoint. Every call is paid from your balance. See
+[Balance and free credit](https://platform.sonilo.com/usage-and-entitlements) for the
+current rules.
+
+`sonilo account` prints the account JSON on stdout. When the response has a
+`trial` field, one summary line goes to stderr:
 
 ```
-Free trial: text-to-music 1/2 left, video-analysis 2/2 left, video-to-music 0/1 left
+Free trial: text-to-music 0/0 left, video-analysis 0/0 left, video-to-music 0/0 left
 ```
 
-Because the summary goes to stderr, `sonilo account | jq .trial` still sees
-clean JSON. Once a service shows `0` left, calls to it fail with
-`HTTP 402: ... (trial_exhausted)` until a payment method is added — that is
-the only 402 a retry can never fix.
+It counts free calls per service, which are not offered at the moment. `0/0
+left` does not mean a call will fail: it is paid from your balance. Because the
+line is on stderr, `sonilo account | jq .trial` still sees clean JSON.
 
-**`dubbing` shows `1` there, but that run is a 15-second preview, not a full
-call:** dubbing charges `video duration × number of languages`, so the first
-single-language call without `--subtitle` translates only the first 15 seconds
-of the video, at no charge, and prints what the whole video would cost.
-Several languages, scripts, and every call after that are billed.
+If the balance is too low, or the free credit does not cover the command, the
+call fails with `HTTP 402` and the reason. Add money on the
+[billing page](https://platform.sonilo.com/dashboard/billing), then run it
+again.
 
 ## Rate limits
 
