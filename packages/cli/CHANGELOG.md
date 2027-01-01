@@ -1,5 +1,15 @@
 # sonilo-cli
 
+## 0.21.2
+
+### Patch Changes
+
+- 9b66067: README and help text: new accounts get $1 in free credit for signing up, no
+  card needed, instead of free calls per endpoint. Explains the
+  `free_credit_model` 402 and that `trial` is normally 0. No behavior change.
+- Updated dependencies [9b66067]
+  - sonilo@0.22.2
+
 ## 0.21.1
 
 ### Patch Changes
