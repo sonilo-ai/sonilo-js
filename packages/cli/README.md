@@ -463,16 +463,9 @@ There are no free calls per endpoint. Every call is paid from your balance. See
 [Balance and free credit](https://platform.sonilo.com/usage-and-entitlements) for the
 current rules.
 
-`sonilo account` prints the account JSON on stdout. When the response has a
-`trial` field, one summary line goes to stderr:
-
-```
-Free trial: text-to-music 0/0 left, video-analysis 0/0 left, video-to-music 0/0 left
-```
-
-It counts free calls per service, which are not offered at the moment. `0/0
-left` does not mean a call will fail: it is paid from your balance. Because the
-line is on stderr, `sonilo account | jq .trial` still sees clean JSON.
+`sonilo account` prints the account JSON on stdout. Its `trial` field counts
+free calls per service, which are not offered at the moment, so the numbers are
+normally 0. That does not mean a call will fail: it is paid from your balance.
 
 If the balance is too low, or the free credit does not cover the command, the
 call fails with `HTTP 402` and the reason. Add money on the

@@ -2356,6 +2356,27 @@ describe("runAccount", () => {
     errSpy.mockRestore();
   });
 
+  it("prints no summary when no free calls are granted", async () => {
+    const services = {
+      available_services: ["text_to_music"],
+      rpm_limit: 60,
+      concurrency_limit: 5,
+      discount_factor: 1,
+      max_upload_size_mb: 300,
+      trial: { text_to_music: { granted: 0, used: 0, remaining: 0 } },
+    };
+    const { client } = mockClient(() => json(services));
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await runAccount(client);
+
+    expect(logSpy).toHaveBeenCalledWith(JSON.stringify(services, null, 2));
+    expect(errSpy).not.toHaveBeenCalled();
+    logSpy.mockRestore();
+    errSpy.mockRestore();
+  });
+
   it("prints no summary when the account has no trial field", async () => {
     const { client } = mockClient(() =>
       json({
@@ -2381,6 +2402,23 @@ describe("formatTrialSummary", () => {
   it("returns undefined for an absent or empty allowance", () => {
     expect(formatTrialSummary(undefined)).toBeUndefined();
     expect(formatTrialSummary({})).toBeUndefined();
+  });
+
+  // Accounts get a free credit, not free calls, so every `granted` is 0. A
+  // "0/0 left" line would read as "you cannot use this".
+  it("returns undefined when no free calls are granted", () => {
+    expect(
+      formatTrialSummary({ text_to_music: { granted: 0, used: 0, remaining: 0 } }),
+    ).toBeUndefined();
+  });
+
+  it("leaves out services without free calls", () => {
+    expect(
+      formatTrialSummary({
+        text_to_music: { granted: 0, used: 0, remaining: 0 },
+        video_to_music: { granted: 1, used: 1, remaining: 0 },
+      }),
+    ).toBe("Free trial: video-to-music 0/1 left");
   });
 
   it("spells service keys the way the endpoints do", () => {
