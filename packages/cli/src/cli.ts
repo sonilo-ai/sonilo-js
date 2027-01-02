@@ -681,22 +681,25 @@ function printJson(value: unknown): void {
   console.log(JSON.stringify(value, null, 2));
 }
 
-/** One-line human summary of the free-trial allowance, e.g.
+/** One-line human summary of the free calls an account was granted, e.g.
  * "Free trial: text-to-music 1/2 left, video-to-music 0/1 left".
  *
- * Returns undefined when there is nothing to report — the `trial` field is
- * present only for self-serve accounts, and printing an empty "Free trial:"
- * label would read as a bug. */
+ * Services with no free calls are left out: accounts get a free credit
+ * instead, so `granted` is normally 0, and "0/0 left" would read as "you
+ * cannot use this" when the call is simply paid from the balance. Returns
+ * undefined when that leaves nothing to report. */
 export function formatTrialSummary(
   trial: Record<string, TrialQuota> | undefined,
 ): string | undefined {
   if (!trial) return undefined;
-  const parts = Object.entries(trial).map(
-    // Service keys are task_types (text_to_music); show them the way the
-    // endpoints and the error messages spell them (text-to-music).
-    ([service, quota]) =>
-      `${service.split("_").join("-")} ${quota.remaining}/${quota.granted} left`,
-  );
+  const parts = Object.entries(trial)
+    .filter(([, quota]) => quota.granted > 0)
+    .map(
+      // Service keys are task_types (text_to_music); show them the way the
+      // endpoints and the error messages spell them (text-to-music).
+      ([service, quota]) =>
+        `${service.split("_").join("-")} ${quota.remaining}/${quota.granted} left`,
+    );
   return parts.length > 0 ? `Free trial: ${parts.join(", ")}` : undefined;
 }
 
